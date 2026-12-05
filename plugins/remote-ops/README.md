@@ -92,3 +92,23 @@ HMAC-SHA-256 using a per-deployment key. That key is not tracked:
 
 then set your own 32 bytes. The Makefile fails with a clear message if the header
 is missing, so a fresh clone cannot accidentally build with a public key.
+
+## Client
+
+`remote_ops.py` is the command-line client. It authenticates with the same HMAC
+key as the plugin, so create the key file once (it is git-ignored):
+
+    mkdir -p private
+    openssl rand -hex 32 > private/remote_ops_key.hex
+    python3 remote_ops.py --host <console-ip> --key-file private/remote_ops_key.hex info
+
+Actions: `info`, `hash`, `stat`, `put`, `install`, `delete-inbox`, `get`,
+`whoami`, `process`, `service`, `ns49`, `ensure-stage0`, `dataid`, `dump-ns49`,
+`dump-dataid`, `replace`, `rollback`.
+
+`ensure-stage0` is the one-mount update-nag and ns-stage fix described in
+`23.0.0-NOTES.md`. It prints the **pre-state**, so "already zero" is
+distinguishable from "we changed it" — a run that changes nothing is the expected
+result on an already-clean console, not a failure:
+
+    python3 remote_ops.py --host <console-ip> ensure-stage0
